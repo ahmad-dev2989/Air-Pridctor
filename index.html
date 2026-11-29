@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIR POLLUTION PREDICTOR — Greater Cairo ML Studio</title>
+  <link rel="icon" href="assets/logo.png">
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/liquid-glass.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js for High-Precision Scientific Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. DUAL-SHUTTER TRANSITION & LOADING SCREEN (Images 1 & 2)
+       Light Sage Background (rgb(221, 223, 214)), Slowly Rotating Circular Logo,
+       and Thin Progress Line with percentage text.
+       Slides shut on navigation, loads to 100%, and parts open to reveal the page!
+       ====================================================================== -->
+  <div id="shutter-loader-wrapper" role="dialog" aria-modal="true" aria-label="Loading Screen">
+    <!-- Left Shutter Door -->
+    <div class="shutter-door shutter-door-left"></div>
+    
+    <!-- Right Shutter Door -->
+    <div class="shutter-door shutter-door-right"></div>
+
+    <!-- Center Content (Logo & Progress Line) -->
+    <div class="shutter-content-center">
+      <!-- Slowly Rotating Circular Logo (Image 4) -->
+      <div class="shutter-logo-wrapper">
+        <img src="assets/logo.png" alt="Air Pollution Predictor Logo" class="shutter-logo-img">
+      </div>
+
+      <!-- Minimal Sleek Progress Bar with percentage (Image 1) -->
+      <div class="shutter-progress-container">
+        <div class="shutter-progress-track">
+          <div id="shutter-progress-fill" class="shutter-progress-fill"></div>
+        </div>
+        <span id="shutter-progress-text" class="shutter-progress-text">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       2. PERSISTENT LIQUID GLASS CAPSULE HEADER (Top Center)
+       Capsule navigation: HOME, GRAPHS, MODELS, PREDICTOR
+       ====================================================================== -->
+  <header class="fixed-top-header" role="banner">
+    <nav class="liquid-glass-header-capsule" role="navigation" aria-label="Main Navigation">
+      <a href="#" class="glass-nav-item active" data-nav="home">HOME</a>
+      <a href="#" class="glass-nav-item" data-nav="graphs">GRAPHS</a>
+      <a href="#" class="glass-nav-item" data-nav="models">MODELS</a>
+      <a href="#" class="glass-nav-item" data-nav="predictor">PREDICTOR</a>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       3. FULLSCREEN BACKGROUND VIDEO (Home Page View)
+       ====================================================================== -->
+  <div id="home-video-stage" aria-hidden="true">
+    <video id="local-forest-video" autoplay loop muted playsinline></video>
+
+    <!-- YouTube 4K Video: Starts at 14s, Loops strictly to 1:30s (90s) -->
+    <div class="yt-fullscreen-wrapper">
+      <iframe 
+        id="yt-fullscreen-iframe"
+        src="https://www.youtube.com/embed/4bHUsy74Fss?autoplay=1&mute=1&controls=0&loop=1&start=14&end=90&playlist=4bHUsy74Fss&enablejsapi=1&playsinline=1&modestbranding=1&rel=0"
+        title="4K Nature Ultra HD Forest Video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="video-atmospheric-vignette"></div>
+  </div>
+
+  <!-- Ambient Audio Floater (Home Page) -->
+  <aside class="video-audio-floater">
+    <button id="forest-audio-btn" class="audio-toggle-btn" title="Toggle genuine 4K forest wind & nature audio">
+      <i data-lucide="volume-x" style="width: 14px; height: 14px;"></i>
+      <span>Forest Sound: Off</span>
+    </button>
+  </aside>
+
+  <!-- ======================================================================
+       4. PAGE 1: HOME (Exact Match with Reference Image 3)
+       ====================================================================== -->
+  <section id="page-home" class="home-page-section">
+    <main class="home-center-hero" role="main">
+      <h1 class="hero-main-title">
+        AIR POLLUTION<br>PREDICTOR
+      </h1>
+
+      <!-- Pure Real Liquid Glass "ANALYZE" Button (Image 3) -->
+      <button id="analyze-trigger-btn" class="liquid-glass-btn-analyze">
+        ANALYZE
+      </button>
+    </main>
+  </section>
+
+  <!-- ======================================================================
+       5. PAGE 2: GRAPHS (Classic Light Theme on Real Liquid Glass Cards)
+       ====================================================================== -->
+  <section id="page-graphs" class="app-page-view">
+    <div class="page-header-block">
+      <span class="page-category-tag">ATMOSPHERIC ANALYSIS</span>
+      <h1 class="page-title">MULTIDIMENSIONAL POLLUTION DYNAMICS</h1>
+      <p class="page-subtitle">
+        Unsupervised K-Means clustering (k=4) on 5,848 hourly CAMS observations across Greater Cairo, capturing photochemical smog, maritime flow, and thermal inversion dynamics.
+      </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; margin-bottom: 24px;">
+      
+      <!-- Liquid Glass Card 1: Radar Chart -->
+      <div class="liquid-glass-card" style="padding: 28px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <div>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a;">10-D Normalized Regime Profiles</h3>
+            <p style="font-size: 0.8rem; color: #64748b;">Standardized Z-Score space comparing the 4 atmospheric clusters</p>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: #059669; background: #ecfdf5; padding: 3px 10px; border-radius: 99px;">
+            k=4 Clusters
+          </span>
+        </div>
+        <div style="position: relative; height: 340px; width: 100%;">
+          <canvas id="graphs-radar-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Liquid Glass Card 2: Occurrence Frequency -->
+      <div class="liquid-glass-card" style="padding: 28px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+          <div>
+            <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a;">Temporal Distribution</h3>
+            <p style="font-size: 0.8rem; color: #64748b;">Annual occurrence frequency across 2023–2024</p>
+          </div>
+          <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: #0284c7; background: #f0f9ff; padding: 3px 10px; border-radius: 99px;">
+            5,848 Hours
+          </span>
+        </div>
+        <div style="position: relative; height: 340px; width: 100%;">
+          <canvas id="graphs-donut-canvas"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Liquid Glass Card 3: Centroids Table -->
+    <div class="liquid-glass-card" style="padding: 28px;">
+      <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+        Centroid Coordinates in Physical CAMS Units
+      </h3>
+      <div class="table-wrapper">
+        <table class="classic-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Cluster 0 (Smog)</th>
+              <th>Cluster 1 (Marine)</th>
+              <th>Cluster 2 (Inversion)</th>
+              <th>Cluster 3 (Dispersive)</th>
+              <th>Mean Baseline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Temperature (°C)</strong></td>
+              <td style="color: #d97706; font-weight: 700;">31.10</td>
+              <td>24.10</td>
+              <td style="color: #0284c7;">15.37</td>
+              <td>17.07</td>
+              <td>22.78</td>
+            </tr>
+            <tr>
+              <td><strong>Tropospheric Ozone O3 (µg/m³)</strong></td>
+              <td style="color: #d97706; font-weight: 700;">102.58</td>
+              <td>56.99</td>
+              <td>21.66</td>
+              <td>60.28</td>
+              <td>66.13</td>
+            </tr>
+            <tr>
+              <td><strong>Carbon Monoxide CO (µg/m³)</strong></td>
+              <td>160.72</td>
+              <td>203.03</td>
+              <td style="color: #e11d48; font-weight: 700;">376.22</td>
+              <td>195.54</td>
+              <td>212.25</td>
+            </tr>
+            <tr>
+              <td><strong>Nitrogen Dioxide NO2 (µg/m³)</strong></td>
+              <td>8.33</td>
+              <td>17.01</td>
+              <td style="color: #e11d48; font-weight: 700;">41.70</td>
+              <td>17.80</td>
+              <td>18.13</td>
+            </tr>
+            <tr>
+              <td><strong>Fine Particulates PM2.5 (µg/m³)</strong></td>
+              <td>18.55</td>
+              <td>18.84</td>
+              <td style="color: #e11d48; font-weight: 700;">30.08</td>
+              <td style="color: #059669; font-weight: 700;">14.97</td>
+              <td>19.12</td>
+            </tr>
+            <tr>
+              <td><strong>Coarse Dust PM10 (µg/m³)</strong></td>
+              <td>53.19</td>
+              <td>39.57</td>
+              <td style="color: #e11d48; font-weight: 700;">54.87</td>
+              <td style="color: #059669; font-weight: 700;">32.16</td>
+              <td>43.28</td>
+            </tr>
+            <tr>
+              <td><strong>Wind Speed (m/s)</strong></td>
+              <td>4.28</td>
+              <td>2.33</td>
+              <td style="color: #e11d48; font-weight: 700;">1.79</td>
+              <td>3.24</td>
+              <td>3.08</td>
+            </tr>
+            <tr>
+              <td><strong>Dew Point (°C)</strong></td>
+              <td>11.20</td>
+              <td style="color: #0284c7; font-weight: 700;">16.84</td>
+              <td>8.08</td>
+              <td>8.05</td>
+              <td>11.40</td>
+            </tr>
+            <tr>
+              <td><strong>Surface Pressure (hPa)</strong></td>
+              <td>998.59</td>
+              <td>999.52</td>
+              <td>1006.55</td>
+              <td>1006.84</td>
+              <td>1002.41</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       6. PAGE 3: MODELS (Classic Light Theme Benchmarks on Liquid Glass Cards)
+       ====================================================================== -->
+  <section id="page-models" class="app-page-view">
+    <div class="page-header-block">
+      <span class="page-category-tag">RESEARCH REPLICATION</span>
+      <h1 class="page-title">MACHINE LEARNING BENCHMARKS & REPLICATION</h1>
+      <p class="page-subtitle">
+        Empirical validation comparing the published paper (MATLAB) with our Python scikit-learn replication (Notebook Cell 61).
+      </p>
+    </div>
+
+    <!-- Liquid Glass Card: Benchmark Comparison Table -->
+    <div class="liquid-glass-card" style="padding: 28px; margin-bottom: 24px;">
+      <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+        Experimental Model Metrics Comparison
+      </h3>
+      <div class="table-wrapper">
+        <table class="classic-table">
+          <thead>
+            <tr>
+              <th>Validation Metric</th>
+              <th>Published Paper (MATLAB)</th>
+              <th>Our Python Replicate</th>
+              <th>Delta</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>K-Means Clusters (k)</strong></td>
+              <td>4.00</td>
+              <td style="color: #059669; font-weight: 700;">4.00</td>
+              <td>0.00</td>
+              <td><span style="color: #059669; font-weight: 700; background: #ecfdf5; padding: 2px 8px; border-radius: 99px;">Exact Match</span></td>
+            </tr>
+            <tr>
+              <td><strong>K-Means Silhouette Score</strong></td>
+              <td>0.3880</td>
+              <td>0.2029</td>
+              <td style="color: #e11d48;">-0.1851</td>
+              <td>Scikit-learn vs MATLAB variant</td>
+            </tr>
+            <tr>
+              <td><strong>K-Means Calinski-Harabasz</strong></td>
+              <td>2099.80</td>
+              <td>1681.31</td>
+              <td style="color: #e11d48;">-418.49</td>
+              <td>Consistent 4-cluster peak topology</td>
+            </tr>
+            <tr>
+              <td><strong>Decision Tree Test Accuracy</strong></td>
+              <td>93.10%</td>
+              <td style="color: #0284c7; font-weight: 700;">86.72%</td>
+              <td>-6.38%</td>
+              <td><span style="color: #0284c7; font-weight: 700; background: #f0f9ff; padding: 2px 8px; border-radius: 99px;">High Agreement (Depth 90)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Random Forest (300 Trees)</strong></td>
+              <td>97.43%</td>
+              <td style="color: #059669; font-weight: 700;">92.19%</td>
+              <td>-5.24%</td>
+              <td><span style="color: #059669; font-weight: 700; background: #ecfdf5; padding: 2px 8px; border-radius: 99px;">Robust Generalization</span></td>
+            </tr>
+            <tr>
+              <td><strong>Random Forest Peak Accuracy</strong></td>
+              <td>97.49% (450 trees)</td>
+              <td style="color: #059669; font-weight: 700;">92.31% (400 trees)</td>
+              <td>-5.18%</td>
+              <td>Convergence Plateau</td>
+            </tr>
+            <tr>
+              <td><strong>Temporal Robustness (ARI 2023 ➔ 2024)</strong></td>
+              <td>0.8260</td>
+              <td style="color: #059669; font-weight: 700;">0.8320</td>
+              <td style="color: #059669; font-weight: 700;">+0.0060</td>
+              <td><span style="color: #059669; font-weight: 700; background: #ecfdf5; padding: 2px 8px; border-radius: 99px;">Exceeds Paper Baseline</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Liquid Glass Card: Feature Importance & Confusion Matrices -->
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;">
+      
+      <!-- Feature Importance Bar Chart -->
+      <div class="liquid-glass-card" style="padding: 28px;">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Supervised Feature Importance</h3>
+        <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 14px;">Temperature and Ozone dominate regime classification over 40% combined weight</p>
+        <div style="position: relative; height: 300px; width: 100%;">
+          <canvas id="models-importance-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Confusion Matrix -->
+      <div class="liquid-glass-card" style="padding: 28px;">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">Random Forest Confusion Matrix</h3>
+        <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 14px;">Test accuracy: 92.19% across 1,755 stratified test instances</p>
+        <div style="background: #f8fafc; border-radius: 14px; padding: 14px; font-family: var(--font-mono); font-size: 0.8rem;">
+          <div style="display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 6px; text-align: center;">
+            <div></div>
+            <div style="color: #64748b; font-weight: 700;">Pred 0</div>
+            <div style="color: #64748b; font-weight: 700;">Pred 1</div>
+            <div style="color: #64748b; font-weight: 700;">Pred 2</div>
+            <div style="color: #64748b; font-weight: 700;">Pred 3</div>
+
+            <div style="color: #64748b; text-align: right; font-weight: 700; padding-right: 6px;">True 0</div>
+            <div style="background: rgba(16, 185, 129, 0.3); color: #065f46; padding: 8px; border-radius: 6px; font-weight: 800;">481</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">10</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">0</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">7</div>
+
+            <div style="color: #64748b; text-align: right; font-weight: 700; padding-right: 6px;">True 1</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">10</div>
+            <div style="background: rgba(16, 185, 129, 0.3); color: #065f46; padding: 8px; border-radius: 6px; font-weight: 800;">441</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">7</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">32</div>
+
+            <div style="color: #64748b; text-align: right; font-weight: 700; padding-right: 6px;">True 2</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">0</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">9</div>
+            <div style="background: rgba(16, 185, 129, 0.3); color: #065f46; padding: 8px; border-radius: 6px; font-weight: 800;">219</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">10</div>
+
+            <div style="color: #64748b; text-align: right; font-weight: 700; padding-right: 6px;">True 3</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">10</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">42</div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px;">0</div>
+            <div style="background: rgba(16, 185, 129, 0.3); color: #065f46; padding: 8px; border-radius: 6px; font-weight: 800;">477</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       7. PAGE 4: PREDICTOR / ANALYZER (Classic Light Theme on Liquid Glass Cards)
+       ====================================================================== -->
+  <section id="page-predictor" class="app-page-view">
+    <div class="page-header-block">
+      <span class="page-category-tag">LIVE ATMOSPHERIC STUDIO</span>
+      <h1 class="page-title">REAL-TIME AIR QUALITY REGIME ANALYZER</h1>
+      <p class="page-subtitle">
+        Enter environmental and meteorological parameters to predict the active atmospheric pollution regime in Greater Cairo.
+      </p>
+    </div>
+
+    <!-- Presets Quick Bar -->
+    <div class="liquid-glass-card" style="padding: 14px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; color: #1e293b;">
+        <i data-lucide="bookmark" style="color: #059669;"></i>
+        <span>Scientific Presets:</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <button class="liquid-glass-pill-btn preset-btn" data-preset="summer-smog">
+          <span style="color: #d97706;">●</span> Summer Photochemical Smog
+        </button>
+        <button class="liquid-glass-pill-btn preset-btn" data-preset="winter-inversion">
+          <span style="color: #e11d48;">●</span> Winter Thermal Inversion
+        </button>
+        <button class="liquid-glass-pill-btn preset-btn" data-preset="humid-marine">
+          <span style="color: #0284c7;">●</span> Transitional Humid Flow
+        </button>
+        <button class="liquid-glass-pill-btn preset-btn" data-preset="clean-dispersive">
+          <span style="color: #059669;">●</span> Clean Dispersive Flow
+        </button>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      
+      <!-- Left Card: Input Sliders -->
+      <div class="liquid-glass-card" style="padding: 26px; display: flex; flex-direction: column; gap: 12px;">
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="sliders" style="color: #059669;"></i>
+          Environmental Parameters (10 Dimensions)
+        </h3>
+
+        <!-- Temperature -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Temperature (2m Surface)</span>
+            <span id="pred-val-Temperature" class="slider-val-badge">22.8 °C</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="Temperature" min="5" max="45" step="0.5" value="22.8">
+        </div>
+
+        <!-- Ozone O3 -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Tropospheric Ozone (O3)</span>
+            <span id="pred-val-O3" class="slider-val-badge">66.1 µg/m³</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="O3" min="0" max="150" step="1" value="66.1">
+        </div>
+
+        <!-- Carbon Monoxide CO -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Carbon Monoxide (CO)</span>
+            <span id="pred-val-CO" class="slider-val-badge">212.2 µg/m³</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="CO" min="100" max="800" step="5" value="212.2">
+        </div>
+
+        <!-- Nitrogen Dioxide NO2 -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Nitrogen Dioxide (NO2)</span>
+            <span id="pred-val-NO2" class="slider-val-badge">18.1 µg/m³</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="NO2" min="1" max="80" step="1" value="18.1">
+        </div>
+
+        <!-- Sulfur Dioxide SO2 -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Sulfur Dioxide (SO2)</span>
+            <span id="pred-val-SO2" class="slider-val-badge">21.2 µg/m³</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="SO2" min="2" max="100" step="1" value="21.2">
+        </div>
+
+        <!-- PM2.5 -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Fine Particulates (PM2.5)</span>
+            <span id="pred-val-PM2.5" class="slider-val-badge">19.1 µg/m³</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="PM2.5" min="2" max="100" step="1" value="19.1">
+        </div>
+
+        <!-- PM10 -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Coarse Dust (PM10)</span>
+            <span id="pred-val-PM10" class="slider-val-badge">43.3 µg/m³</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="PM10" min="5" max="250" step="2" value="43.3">
+        </div>
+
+        <!-- Wind Speed -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Wind Speed</span>
+            <span id="pred-val-Wind Speed" class="slider-val-badge">3.1 m/s</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="Wind Speed" min="0.1" max="10.0" step="0.1" value="3.1">
+        </div>
+
+        <!-- Surface Pressure -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Surface Pressure</span>
+            <span id="pred-val-Pressure" class="slider-val-badge">1002.4 hPa</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="Pressure" min="988" max="1018" step="0.5" value="1002.4">
+        </div>
+
+        <!-- Dew Point -->
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-name">Dew Point Temperature</span>
+            <span id="pred-val-Dew Point" class="slider-val-badge">11.4 °C</span>
+          </div>
+          <input type="range" class="analyzer-slider" data-feature="Dew Point" min="-5" max="23" step="0.5" value="11.4">
+        </div>
+
+      </div>
+
+      <!-- Right Card: Prediction Outcome & Radar -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <div class="liquid-glass-card" style="padding: 26px; display: flex; flex-direction: column; gap: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span id="analyzer-regime-badge" style="font-weight: 700; font-size: 0.8rem; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(0,0,0,0.1);">
+              Analyzing...
+            </span>
+            <span id="analyzer-confidence-val" style="color: #059669; font-weight: 800; font-family: var(--font-mono); font-size: 0.85rem;">
+              94% Certainty
+            </span>
+          </div>
+
+          <div>
+            <h2 id="analyzer-regime-name" style="font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 0.02em; color: #0f172a; line-height: 1;">
+              Photochemical Ozone Smog
+            </h2>
+            <p id="analyzer-regime-desc" style="font-size: 0.88rem; color: #475569; margin-top: 6px; line-height: 1.5;">
+              Governed by strong solar insolation and extreme summer temperatures driving high tropospheric Ozone.
+            </p>
+          </div>
+
+          <!-- Confidence Track -->
+          <div class="confidence-bar-track">
+            <div id="analyzer-confidence-bar" class="confidence-bar-fill" style="width: 94%;"></div>
+          </div>
+
+          <!-- Health Action -->
+          <div style="background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.06);">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800; color: #059669; margin-bottom: 4px;">
+              <i data-lucide="shield-alert" style="width: 14px; height: 14px;"></i>
+              <span>HEALTH ADVISORY</span>
+            </div>
+            <p id="analyzer-health-action" style="font-size: 0.8rem; color: #334155; line-height: 1.4;">
+              Elevated respiratory risk during afternoon hours. Sensitive groups should avoid prolonged outdoor physical exertion.
+            </p>
+          </div>
+
+          <!-- Probabilities -->
+          <div style="display: flex; flex-direction: column; gap: 7px; border-top: 1px solid rgba(0,0,0,0.06); padding-top: 12px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 2px;">
+                <span style="color: #d97706; font-weight: 700;">Cluster 0: Photochemical Smog (Summer O3)</span>
+                <span id="analyzer-prob-0" style="color: #d97706; font-family: var(--font-mono); font-weight: 700;">88%</span>
+              </div>
+              <div style="width: 100%; height: 5px; background: #f1f5f9; border-radius: 99px;">
+                <div id="analyzer-prob-bar-0" style="width: 88%; height: 100%; background: #d97706; border-radius: 99px;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 2px;">
+                <span style="color: #0284c7; font-weight: 700;">Cluster 1: Humid Marine Flow</span>
+                <span id="analyzer-prob-1" style="color: #0284c7; font-family: var(--font-mono); font-weight: 700;">6%</span>
+              </div>
+              <div style="width: 100%; height: 5px; background: #f1f5f9; border-radius: 99px;">
+                <div id="analyzer-prob-bar-1" style="width: 6%; height: 100%; background: #0284c7; border-radius: 99px;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 2px;">
+                <span style="color: #e11d48; font-weight: 700;">Cluster 2: Winter Thermal Inversion</span>
+                <span id="analyzer-prob-2" style="color: #e11d48; font-family: var(--font-mono); font-weight: 700;">3%</span>
+              </div>
+              <div style="width: 100%; height: 5px; background: #f1f5f9; border-radius: 99px;">
+                <div id="analyzer-prob-bar-2" style="width: 3%; height: 100%; background: #e11d48; border-radius: 99px;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 2px;">
+                <span style="color: #059669; font-weight: 700;">Cluster 3: Clean Dispersive Flow</span>
+                <span id="analyzer-prob-3" style="color: #059669; font-family: var(--font-mono); font-weight: 700;">3%</span>
+              </div>
+              <div style="width: 100%; height: 5px; background: #f1f5f9; border-radius: 99px;">
+                <div id="analyzer-prob-bar-3" style="width: 3%; height: 100%; background: #059669; border-radius: 99px;"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Analyzer Live Radar Card -->
+        <div class="liquid-glass-card" style="padding: 24px;">
+          <h4 style="font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-bottom: 10px;">Input vs Centroid Radar</h4>
+          <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="analyzer-radar-canvas"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Core Scripts -->
+  <script src="js/shutter-loader.js"></script>
+  <script src="js/video-engine.js"></script>
+  <script src="js/ml-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
