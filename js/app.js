@@ -82,25 +82,9 @@ class CairoApp {
    * Procedural SVG Liquid Glass Refraction Filter (Snell's Law Bending)
    */
   injectSVGRefractionFilter() {
-    if (document.getElementById('liquid-glass-svg-defs')) return;
-
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.id = 'liquid-glass-svg-defs';
-    svg.style.position = 'absolute';
-    svg.style.width = '0';
-    svg.style.height = '0';
-    svg.style.pointerEvents = 'none';
-    svg.setAttribute('aria-hidden', 'true');
-
-    svg.innerHTML = `
-      <defs>
-        <filter id="liquid-glass-filter" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.015 0.04" numOctaves="2" result="causticMap" />
-          <feDisplacementMap in="SourceGraphic" in2="causticMap" scale="14" xChannelSelector="R" yChannelSelector="G" result="refracted" />
-        </filter>
-      </defs>
-    `;
-    document.body.appendChild(svg);
+    if (!window.liquidGlassEngine && typeof LiquidGlassEngine !== 'undefined') {
+      window.liquidGlassEngine = new LiquidGlassEngine();
+    }
   }
 
   /**
