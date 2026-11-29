@@ -8,26 +8,20 @@
  *    - Glass medium: Crown Glass (n2 = 1.5)
  * 2. Convex Squircle Surface Function (Apple's Liquid Glass profile):
  *    - y = (1 - (1 - u)^4)^(1/4)
- *    - Yields ultra-smooth derivative transitions at the interior border with zero harsh seams
- * 3. 2-Channel RGBA Displacement Map Generation:
- *    - Red channel encodes normalized X displacement (0 -> -1, 128 -> 0, 255 -> +1)
- *    - Green channel encodes normalized Y displacement (0 -> -1, 128 -> 0, 255 -> +1)
- *    - Blue channel = 128 (neutral), Alpha = 255
- *    - Filter scale = maximumDisplacement (px)
- * 4. Specular Highlight Map Generation:
- *    - Light source vector phi = -60 deg (top-left incident illumination)
- *    - Dot product of surface normal and light direction with quadratic edge falloff (1 - u)^2
- * 5. Full SVG Filter Pipeline:
- *    - feGaussianBlur -> feDisplacementMap -> feColorMatrix (saturate) -> feComposite (in)
- *    - feComponentTransfer (slope attenuation) -> feBlend (specular saturation) -> feBlend (specular bloom)
+ *    - C2-smooth transition into the interior with zero harsh seams or shelf lines
+ * 3. Exact Analytic Pill & Squircle Distance Fields:
+ *    - Left & Right semicircular caps have radial normals pointing toward cap centers
+ *    - Continuous vector field across the boundary with zero directional jumps
+ * 4. Coordinated Filter Coordinate Space:
+ *    - Filter bounds x="0%" y="0%" width="100%" height="100%" match feImage boundaries identically
  */
 
 class LiquidGlassEngine {
   constructor() {
     this.n1 = 1.0; // Air refractive index
     this.n2 = 1.5; // Glass refractive index
-    this.lutResolution = 128;
-    this.specularLightAngle = -60 * (Math.PI / 180); // -60 degrees (top-left)
+    this.lutResolution = 256;
+    this.specularLightAngle = -60 * (Math.PI / 180); // -60 degrees (top-left incident light)
 
     this.configs = {
       capsule: {
@@ -35,8 +29,9 @@ class LiquidGlassEngine {
         width: 460,
         height: 52,
         radius: 26,
-        bezel: 22,
-        thickness: 28,
+        bezel: 18,
+        thickness: 20,
+        isCapsule: true,
         saturate: 5,
         specularSlope: 0.45
       },
@@ -45,9 +40,10 @@ class LiquidGlassEngine {
         width: 240,
         height: 54,
         radius: 27,
-        bezel: 22,
-        thickness: 28,
-        saturate: 5.5,
+        bezel: 18,
+        thickness: 20,
+        isCapsule: true,
+        saturate: 5,
         specularSlope: 0.5
       },
       card: {
@@ -55,9 +51,10 @@ class LiquidGlassEngine {
         width: 540,
         height: 380,
         radius: 24,
-        bezel: 26,
-        thickness: 30,
-        saturate: 4.5,
+        bezel: 20,
+        thickness: 22,
+        isCapsule: false,
+        saturate: 4,
         specularSlope: 0.35
       }
     };
@@ -66,7 +63,6 @@ class LiquidGlassEngine {
   }
 
   init() {
-    // Generate filters and inject into document
     this.buildAllFilters();
   }
 
@@ -80,18 +76,25 @@ class LiquidGlassEngine {
   }
 
   /**
-   * Pre-calculates the 128-sample Snell's law displacement lookup table
+   * Evaluates the continuous derivative dy/du
+   */
+  squircleDeriv(u) {
+    if (u >= 1.0) return 0.0;
+    const clamped = Math.max(0.0001, Math.min(0.9999, u));
+    const denom = Math.pow(1.0 - Math.pow(1.0 - clamped, 4), 0.75);
+    if (denom < 1e-6) return 25.0;
+    return Math.min(25.0, Math.pow(1.0 - clamped, 3) / denom);
+  }
+
+  /**
+   * Pre-calculates the 256-sample Snell's law displacement lookup table
    */
   computeSnellLUT(thickness, bezel) {
     const table = new Float32Array(this.lutResolution);
-    const delta = 0.001;
 
     for (let i = 0; i < this.lutResolution; i++) {
       const u = i / (this.lutResolution - 1);
-      const u1 = Math.max(0.0001, u - delta);
-      const u2 = Math.min(0.9999, u + delta);
-
-      const deriv = (this.squircleHeight(u2) - this.squircleHeight(u1)) / (u2 - u1);
+      const deriv = this.squircleDeriv(u);
 
       // Angle of incidence theta1 from the surface normal
       const theta1 = Math.atan(deriv * (thickness / bezel));
@@ -118,59 +121,95 @@ class LiquidGlassEngine {
   }
 
   /**
-   * Computes signed distance to edge and inward normal for a rounded rectangle / capsule
+   * Exact Signed Distance Field & Continuous Normals for Capsules and Rounded Rectangles
    */
-  getEdgeDistAndNormal(x, y, w, h, r) {
-    const cx = w / 2;
-    const cy = h / 2;
-    const dx = Math.abs(x - cx) - (cx - r);
-    const dy = Math.abs(y - cy) - (cy - r);
+  getEdgeDistAndNormal(x, y, w, h, r, isCapsule) {
+    if (isCapsule || r >= (h / 2) - 1) {
+      // True Pill / Capsule SDF
+      const cy = (h - 1) / 2.0;
+      const cx1 = cy;
+      const cx2 = (w - 1) - cy;
+      const R_geom = cy;
 
-    const signX = (x >= cx) ? 1 : -1;
-    const signY = (y >= cy) ? 1 : -1;
+      let distEdge, nxOut, nyOut;
 
-    let dEdge, nxOut, nyOut;
-
-    if (dx > 0 && dy > 0) {
-      // Point is in one of the 4 rounded corner sectors
-      const distFromCorner = Math.sqrt(dx * dx + dy * dy);
-      dEdge = r - distFromCorner;
-      nxOut = (dx / (distFromCorner || 1)) * signX;
-      nyOut = (dy / (distFromCorner || 1)) * signY;
-    } else {
-      // Point is in a straight edge segment
-      const dLeft = x;
-      const dRight = w - x;
-      const dTop = y;
-      const dBottom = h - y;
-      dEdge = Math.min(dLeft, dRight, dTop, dBottom);
-
-      if (dEdge === dLeft) {
-        nxOut = -1; nyOut = 0;
-      } else if (dEdge === dRight) {
-        nxOut = 1; nyOut = 0;
-      } else if (dEdge === dTop) {
-        nxOut = 0; nyOut = -1;
+      if (x < cx1) {
+        // Left Semicircular Cap
+        const dx = x - cx1;
+        const dy = y - cy;
+        const distC = Math.hypot(dx, dy);
+        distEdge = R_geom - distC;
+        nxOut = distC > 1e-5 ? dx / distC : 0;
+        nyOut = distC > 1e-5 ? dy / distC : 0;
+      } else if (x > cx2) {
+        // Right Semicircular Cap
+        const dx = x - cx2;
+        const dy = y - cy;
+        const distC = Math.hypot(dx, dy);
+        distEdge = R_geom - distC;
+        nxOut = distC > 1e-5 ? dx / distC : 0;
+        nyOut = distC > 1e-5 ? dy / distC : 0;
       } else {
-        nxOut = 0; nyOut = 1;
+        // Middle Straight Section
+        if (y < cy) {
+          distEdge = y;
+          nxOut = 0;
+          nyOut = -1;
+        } else {
+          distEdge = (h - 1) - y;
+          nxOut = 0;
+          nyOut = 1;
+        }
       }
-    }
 
-    // Inward normal is the negative of the outward normal
-    return {
-      dist: Math.max(0, dEdge),
-      nxIn: -nxOut,
-      nyIn: -nyOut,
-      nxOut: nxOut,
-      nyOut: nyOut
-    };
+      return {
+        dist: distEdge,
+        nxOut: nxOut,
+        nyOut: nyOut,
+        nxIn: -nxOut,
+        nyIn: -nyOut
+      };
+    } else {
+      // Exact Inigo Quilez Rounded Rectangle SDF
+      const cx = (w - 1) / 2.0;
+      const cy = (h - 1) / 2.0;
+      const dx = Math.abs(x - cx) - (cx - r);
+      const dy = Math.abs(y - cy) - (cy - r);
+      const signX = x >= cx ? 1.0 : -1.0;
+      const signY = y >= cy ? 1.0 : -1.0;
+
+      let distEdge, nxOut, nyOut;
+
+      if (dx > 0 && dy > 0) {
+        const distCorner = Math.hypot(dx, dy);
+        distEdge = r - distCorner;
+        nxOut = (dx / distCorner) * signX;
+        nyOut = (dy / distCorner) * signY;
+      } else if (dx > dy) {
+        distEdge = r - dx;
+        nxOut = signX;
+        nyOut = 0.0;
+      } else {
+        distEdge = r - dy;
+        nxOut = 0.0;
+        nyOut = signY;
+      }
+
+      return {
+        dist: distEdge,
+        nxOut: nxOut,
+        nyOut: nyOut,
+        nxIn: -nxOut,
+        nyIn: -nyOut
+      };
+    }
   }
 
   /**
    * Generates the 2D Displacement Map and Specular Map images via HTML5 Canvas
    */
   generateGlassMaps(config) {
-    const { width: W, height: H, radius: R, bezel: B, thickness: T } = config;
+    const { width: W, height: H, radius: R, bezel: B, thickness: T, isCapsule } = config;
     const { table, maxDisp } = this.computeSnellLUT(T, B);
 
     // Canvas 1: Displacement Map
@@ -195,10 +234,11 @@ class LiquidGlassEngine {
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const idx = (y * W + x) * 4;
-        const info = this.getEdgeDistAndNormal(x, y, W, H, R);
+        const info = this.getEdgeDistAndNormal(x, y, W, H, R, isCapsule);
+        const clampedDist = Math.max(0.0, info.dist);
 
-        if (info.dist >= B) {
-          // Flat interior zone: zero displacement (neutral 128)
+        if (clampedDist >= B) {
+          // Flat interior: zero displacement (neutral 128)
           dispData[idx]     = 128;
           dispData[idx + 1] = 128;
           dispData[idx + 2] = 128;
@@ -211,7 +251,7 @@ class LiquidGlassEngine {
           specData[idx + 3] = 0;
         } else {
           // Curved bezel zone: compute Snell refraction displacement
-          const u = Math.min(1.0, Math.max(0.0, info.dist / B));
+          const u = clampedDist / B;
           const lutIdx = Math.min(this.lutResolution - 1, Math.floor(u * (this.lutResolution - 1)));
           const normMagnitude = table[lutIdx] / maxDisp;
 
@@ -228,11 +268,11 @@ class LiquidGlassEngine {
           dispData[idx + 2] = 128;
           dispData[idx + 3] = 255;
 
-          // Specular rim light calculation (Apple rim highlight)
+          // Specular rim light calculation
           const dot = Math.max(0, info.nxOut * lightX + info.nyOut * lightY);
-          // Falloff: quadratic drop towards the interior
-          const falloff = Math.pow(1.0 - u, 2.2);
-          const specAlpha = Math.round(dot * falloff * 255);
+          const falloff = Math.pow(1.0 - u, 2.5);
+          let specAlpha = Math.round(dot * falloff * 255);
+          if (info.dist < 0) specAlpha = 0;
 
           specData[idx]     = 255;
           specData[idx + 1] = 255;
@@ -257,15 +297,15 @@ class LiquidGlassEngine {
    */
   createFilterXML(config) {
     const maps = this.generateGlassMaps(config);
-    const { id, width, height, saturate, specularSlope } = config;
+    const { id, saturate, specularSlope } = config;
 
     return `
-      <filter id="${id}" color-interpolation-filters="sRGB" x="-10%" y="-10%" width="120%" height="120%">
+      <filter id="${id}" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
         <!-- 1. Soft Pre-blur to prevent digital pixelation artifacts -->
         <feGaussianBlur in="SourceGraphic" stdDeviation="0.4" result="blurred_source" />
 
         <!-- 2. Snell's Law Displacement Map (Physical Bending) -->
-        <feImage href="${maps.dispUrl}" x="0" y="0" width="${width}" height="${height}" result="displacement_map" />
+        <feImage href="${maps.dispUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="displacement_map" />
         <feDisplacementMap in="blurred_source" in2="displacement_map" scale="${maps.maxDisp.toFixed(2)}"
                            xChannelSelector="R" yChannelSelector="G" result="displaced" />
 
@@ -273,7 +313,7 @@ class LiquidGlassEngine {
         <feColorMatrix in="displaced" type="saturate" values="${saturate}" result="displaced_saturated" />
 
         <!-- 4. Mask Saturated Light to the Specular Highlight Bezel -->
-        <feImage href="${maps.specUrl}" x="0" y="0" width="${width}" height="${height}" result="specular_layer" />
+        <feImage href="${maps.specUrl}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="specular_layer" />
         <feComposite in="displaced_saturated" in2="specular_layer" operator="in" result="specular_saturated" />
 
         <!-- 5. Attenuate Specular Highlight Opacity for Subtlety -->
@@ -291,20 +331,23 @@ class LiquidGlassEngine {
   }
 
   /**
-   * Generates all filters and inserts them into the DOM
+   * Generates or updates all filters in the existing SVG defs
    */
   buildAllFilters() {
-    let container = document.getElementById('kube-liquid-glass-svg-defs');
-    if (!container) {
-      container = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      container.id = 'kube-liquid-glass-svg-defs';
-      container.style.position = 'absolute';
-      container.style.width = '0';
-      container.style.height = '0';
-      container.style.pointerEvents = 'none';
-      container.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(container);
+    let container = document.getElementById('liquid-glass-optical-filters');
+    if (container) {
+      // SVG filters are already baked directly into index.html for zero-FOUC instant rendering!
+      return;
     }
+
+    // Fallback if not already present
+    container = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    container.id = 'liquid-glass-optical-filters';
+    container.style.position = 'absolute';
+    container.style.width = '0';
+    container.style.height = '0';
+    container.style.pointerEvents = 'none';
+    container.setAttribute('aria-hidden', 'true');
 
     const capsuleXML = this.createFilterXML(this.configs.capsule);
     const buttonXML = this.createFilterXML(this.configs.button);
@@ -315,13 +358,9 @@ class LiquidGlassEngine {
         ${capsuleXML}
         ${buttonXML}
         ${cardXML}
-        <!-- Legacy generic fallback filter -->
-        <filter id="liquid-glass-filter" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="0.4" result="blurred" />
-          <feDisplacementMap in="blurred" in2="blurred" scale="16" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
       </defs>
     `;
+    document.body.appendChild(container);
   }
 }
 

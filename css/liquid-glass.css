@@ -48,35 +48,13 @@
   overflow: hidden;
 }
 
-/* Chromatic Aberration Edge Dispersion */
-.liquid-glass-header-capsule::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 9999px;
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(
-    135deg,
-    var(--glass-chroma-red) 0%,
-    transparent 15%,
-    transparent 85%,
-    var(--glass-chroma-blue) 100%
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  padding: 1.5px;
-  opacity: 0.75;
-}
-
+/* Dynamic Specular Highlights & Glare */
 .liquid-glass-header-capsule:hover {
   transform: translateY(-1px);
   box-shadow:
-    inset 0 2px 0.5px rgba(255, 255, 255, 0.95),
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.95),
     0 24px 50px -10px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.3);
+    0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 /* Header adaptation when on Light Theme Pages (Graphs, Models, Analyzer) */
@@ -166,27 +144,6 @@ body.light-theme-active .glass-nav-item.active {
   user-select: none;
 }
 
-.liquid-glass-btn-analyze::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    var(--glass-chroma-red) 0%,
-    transparent 20%,
-    transparent 80%,
-    var(--glass-chroma-blue) 100%
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  padding: 1.5px;
-  opacity: 0.75;
-}
-
 .liquid-glass-btn-analyze:hover {
   transform: translateY(-2px) scale(1.02);
   color: #ffffff;
@@ -231,27 +188,6 @@ body.light-theme-active .glass-nav-item.active {
 
   overflow: hidden;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
-}
-
-.liquid-glass-card::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: 24px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgba(239, 68, 68, 0.2) 0%,
-    transparent 15%,
-    transparent 85%,
-    rgba(14, 165, 233, 0.2) 100%
-  );
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  padding: 1px;
-  opacity: 0.6;
 }
 
 .liquid-glass-card:hover {
