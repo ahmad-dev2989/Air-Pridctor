@@ -105,6 +105,76 @@ body.light-theme-active .glass-nav-item.active {
 }
 
 /* ==========================================================================
+   LIQUID GLASS CIRCLE GITHUB BUTTON (Persistent at Top Left)
+   ========================================================================== */
+
+.liquid-glass-circle-btn {
+  position: fixed;
+  top: 22px;
+  left: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 1001;
+
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: url(#liquid-glass-circle-filter);
+  -webkit-backdrop-filter: url(#liquid-glass-circle-filter);
+
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.2),
+    inset 0 0 16px rgba(255, 255, 255, 0.05);
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.liquid-glass-circle-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.95),
+    0 20px 40px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.liquid-glass-circle-btn .github-icon {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
+body.light-theme-active .liquid-glass-circle-btn {
+  background: rgba(255, 255, 255, 0.75);
+  color: #1e293b;
+  box-shadow:
+    inset 0 1.5px 0.5px #ffffff,
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 16px 36px -12px rgba(15, 23, 42, 0.08),
+    0 4px 12px -2px rgba(15, 23, 42, 0.04),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme-active .liquid-glass-circle-btn:hover {
+  color: #0f172a;
+  box-shadow:
+    inset 0 2px 0.5px #ffffff,
+    0 20px 40px -12px rgba(15, 23, 42, 0.14),
+    0 0 0 1px rgba(16, 185, 129, 0.35);
+}
+
+/* ==========================================================================
    LIQUID GLASS "ANALYZE" PILL BUTTON (Home Page)
    ========================================================================== */
 

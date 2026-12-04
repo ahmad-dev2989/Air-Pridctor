@@ -70,6 +70,21 @@
         <feBlend in="specular_saturated" in2="displaced" mode="normal" result="withSaturation" />
         <feBlend in="specular_faded" in2="withSaturation" mode="normal" />
       </filter>
+
+      <!-- 4. Top-Left Circle Button Liquid Glass Filter (Exact 48x48 Circle Geometry) -->
+      <filter id="liquid-glass-circle-filter" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+        <feGaussianBlur in="SourceGraphic" result="blurred_source" stdDeviation="0.35" />
+        <feImage href="data:image/png;base64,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" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="displacement_map" />
+        <feDisplacementMap in="blurred_source" in2="displacement_map" xChannelSelector="R" yChannelSelector="G" result="displaced" scale="18.84" />
+        <feColorMatrix in="displaced" type="saturate" result="displaced_saturated" values="5" />
+        <feImage href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC4ElEQVR4nNWZS24TQRCGv+kkBGLeAaSIGyCxYcmKDeucgDNwBS7BNdixYs+WBRJHYIcEJomxk5lBHVVFpaLb4yfpLqk0lpPp/r/5q7vLdtP3PTXH7obG+WBeN0AAdmT8mDeAfeAWcACMgDvA7XUnbtZ04D3QAXGQ3gBYiD3JCHHTQESAmPeBw/8N8E6E27QDWQCFUBcUQl24KxAPgcfbBngLtCJYr9aBnAu7GRdGAhDzgTgRIe5tA+CNEWzFe4irsQUguLVgIUayDtSFCPFIIJ5uCuBYhHnB3gFfRhiAXCkdJErpUCCeAEfy95V3oVfALycyl76MLh+Qg9BS2je70ilwJjkB/khOgRnwU8CWBngBjOW1CpsHkgJQFxrngkJMXFrh55LR6R+5nWoewG+ZmARECiQHkFvQ+qRToi8kbZku5cCRWGoBFKIbuOYArAvqxGyO8NaMF+/9CjxfBGAk4rV2Uy74kvKLeJ4Luiup2IuE8Ny58g14NgQwkfd3EhBWoAfoBwAwY7UZ0V3iPPFtyaADndiqN+qkOYiceP8EdexmYBPInea6dj4DLxdZxDpwqpRIiLaTewe0ju015aAKz4nXM2SpbtSC6ARWZK5sfNj/sxAkxDdzxMcD8BPwetl2WreylBPLht7TmfeagadvD7+YlxFWnDy3568yTucW9bmswamcERPZFU/kbBpLd/Bxkx9o1oGwi7s1EHpWKMiZlM+J9FDjEgA8hHfDOqGtx6lAjFctoW1Fn4DQE3rmykkhigHoMxCtAbBuKEQxACRaFO+EBVCIogBSEO0ARHEAZFxIQUxKBWDBUpqWCtBnyshDFFtCOYjUSV0cQG9ed5kttViA3lxza+AfB0poJeZ1qdofBdde7JUKkGvwtMXWJi+K/1IqAAt82Lkq/VIBNHLffH+vBUDDf2uxsR84rj0ClUeg8ghUHoHKI1B5BCqPQOURqDwClUeg8ghUHuG6BawbfwGwPKfA655g5wAAAABJRU5ErkJggg==" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="specular_layer" />
+        <feComposite in="displaced_saturated" in2="specular_layer" operator="in" result="specular_saturated" />
+        <feComponentTransfer in="specular_layer" result="specular_faded">
+          <feFuncA type="linear" slope="0.45" />
+        </feComponentTransfer>
+        <feBlend in="specular_saturated" in2="displaced" mode="normal" result="withSaturation" />
+        <feBlend in="specular_faded" in2="withSaturation" mode="normal" />
+      </filter>
     </defs>
   </svg>
 
@@ -108,6 +123,18 @@
        Capsule navigation: HOME, GRAPHS, MODELS, PREDICTOR
        ====================================================================== -->
   <header class="fixed-top-header" role="banner">
+    <a
+      href="https://github.com/ahmad-dev2989/Air-Pridctor"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="liquid-glass-circle-btn"
+      aria-label="Open GitHub Repository"
+      title="Open GitHub Repository"
+    >
+      <svg class="github-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path d="M12 0.297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+      </svg>
+    </a>
     <nav class="liquid-glass-header-capsule" role="navigation" aria-label="Main Navigation">
       <a href="#" class="glass-nav-item active" data-nav="home">HOME</a>
       <a href="#" class="glass-nav-item" data-nav="graphs">GRAPHS</a>
